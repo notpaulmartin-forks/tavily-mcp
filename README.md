@@ -1,17 +1,85 @@
 # Tavily MCP Server
-![GitHub Repo stars](https://img.shields.io/github/stars/tavily-ai/tavily-mcp?style=social)
-![npm](https://img.shields.io/npm/dt/tavily-mcp)
-![smithery badge](https://smithery.ai/badge/@tavily-ai/tavily-mcp)
 
-The Tavily MCP server provides:
-- search, extract, map, crawl tools
-- Real-time web search capabilities through the tavily-search tool
-- Intelligent data extraction from web pages via the tavily-extract tool
-- Powerful web mapping tool that creates a structured map of website 
-- Web crawler that systematically explores websites 
+Forked from [tavily-ai/tavily-mcp](https://github.com/tavily-ai/tavily-mcp).
 
+- Adds configurable `TAVILY_BASE_URL` for the search endpoint.
+- Adds configurable `TAVILY_BASE_URL_EXTRACT` for the extract endpoint.
+- Keeps the upstream Tavily MCP tools and behavior otherwise unchanged.
 
-### 📚 Helpful Resources
+This fork exists for environments where you need the MCP server to call Tavily through a proxy or alternate base URL instead of the default hosted API endpoints.
+
+## Install Instructions
+
+### Option 1: Run directly from GitHub
+
+Once this fork is published, you can run it without publishing to npm by using npm's GitHub package spec support:
+
+```bash
+npm exec --yes --package=github:notpaulmartin-forks/tavily-mcp -- tavily-mcp --list-tools
+```
+
+For MCP clients that use `command` and `args`, the equivalent configuration is:
+
+```json
+{
+  "mcpServers": {
+    "tavily-mcp": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "--package=github:notpaulmartin-forks/tavily-mcp",
+        "tavily-mcp"
+      ],
+      "env": {
+        "TAVILY_API_KEY": "your-api-key-here",
+        "TAVILY_BASE_URL": "https://proxy.mydomain.com/search/tavily"
+      }
+    }
+  }
+}
+```
+
+You can also use a git URL instead of the GitHub shorthand:
+
+```bash
+npm exec --yes --package=git+https://github.com/notpaulmartin-forks/tavily-mcp.git -- tavily-mcp --list-tools
+```
+
+### Option 2: Clone and build locally
+
+```bash
+git clone https://github.com/notpaulmartin-forks/tavily-mcp.git
+cd tavily-mcp
+npm ci
+npm run build
+```
+
+Then point your MCP client at the built entrypoint:
+
+```json
+{
+  "mcpServers": {
+    "tavily-mcp": {
+      "command": "node",
+      "args": ["/path/to/your/fork/build/index.js"],
+      "env": {
+        "TAVILY_API_KEY": "your-api-key-here",
+        "TAVILY_BASE_URL": "https://proxy.mydomain.com/search/tavily"
+      }
+    }
+  }
+}
+```
+
+## How To Use
+
+Set `TAVILY_API_KEY` as usual.
+
+Set `TAVILY_BASE_URL` when search requests should go through a proxy or alternate endpoint.
+
+Set `TAVILY_BASE_URL_EXTRACT` only if extract requests should use a different proxy or endpoint than search. If it is unset, extract continues to use Tavily's default hosted endpoint.
+
+### Helpful Resources
 - [Tutorial](https://medium.com/@dustin_36183/building-a-knowledge-graph-assistant-combining-tavily-and-neo4j-mcp-servers-with-claude-db92de075df9) on combining Tavily MCP with Neo4j MCP server
 - [Tutorial](https://medium.com/@dustin_36183/connect-your-coding-assistant-to-the-web-integrating-tavily-mcp-with-cline-in-vs-code-5f923a4983d1) on integrating Tavily MCP with Cline in VS Code
 
@@ -155,9 +223,9 @@ After successful OAuth authentication, you can control which API key is used by 
 - If you have **both** a personal key and a team key named `mcp_auth_default`, the **personal key will be prioritized**.
 - If no `mcp_auth_default` key is set, the `default` key in your personal account will be used. If no `default` key is set, the first available key will be used.
 
-## Local MCP 
+## Local MCP
 
-### Prerequisites 🔧
+### Prerequisites
 
 Before you begin, ensure you have:
 
@@ -174,13 +242,27 @@ Before you begin, ensure you have:
     - RedHat/CentOS: `sudo yum install git`
   - On Windows: Download [Git for Windows](https://git-scm.com/download/win)
 
-### Running with NPX 
+### Running From GitHub
+
+This fork is not intended to be installed from the npm registry. Use one of these instead:
 
 ```bash
-npx -y tavily-mcp@latest 
+npm exec --yes --package=github:notpaulmartin-forks/tavily-mcp -- tavily-mcp
 ```
 
-## Default Parameters Configuration ⚙️
+```bash
+npm exec --yes --package=git+https://github.com/notpaulmartin-forks/tavily-mcp.git -- tavily-mcp
+```
+
+### Running From A Local Clone
+
+```bash
+npm ci
+npm run build
+node build/index.js
+```
+
+## Default Parameters Configuration
 
 You can set default parameter values for the `tavily-search` tool using the `DEFAULT_PARAMETERS` environment variable. This allows you to configure default search behavior without specifying these parameters in every request.
 
@@ -195,16 +277,20 @@ export DEFAULT_PARAMETERS='{"include_images": true}'
 {
   "mcpServers": {
     "tavily-mcp": {
-      "command": "npx",
-      "args": ["-y", "tavily-mcp@latest"],
+      "command": "node",
+      "args": ["/path/to/your/fork/build/index.js"],
       "env": {
         "TAVILY_API_KEY": "your-api-key-here",
+        "TAVILY_BASE_URL": "https://proxy.mydomain.com/search/tavily",
+        "TAVILY_BASE_URL_EXTRACT": "https://proxy.mydomain.com/extract/tavily",
         "DEFAULT_PARAMETERS": "{\"include_images\": true, \"max_results\": 15, \"search_depth\": \"advanced\"}"
       }
     }
   }
 }
 ```
+
+`TAVILY_BASE_URL` overrides the Tavily search endpoint and `TAVILY_BASE_URL_EXTRACT` overrides the extract endpoint. If unset, the server uses Tavily's default hosted URLs.
 
 ## Acknowledgments ✨
 

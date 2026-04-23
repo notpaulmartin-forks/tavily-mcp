@@ -62,8 +62,8 @@ class TavilyClient {
   private server: Server;
   private axiosInstance;
   private baseURLs = {
-    search: 'https://api.tavily.com/search',
-    extract: 'https://api.tavily.com/extract',
+    search: process.env.TAVILY_BASE_URL ?? 'https://api.tavily.com/search',
+    extract: process.env.TAVILY_BASE_URL_EXTRACT ?? 'https://api.tavily.com/extract',
     crawl: 'https://api.tavily.com/crawl',
     map: 'https://api.tavily.com/map',
     research: 'https://api.tavily.com/research'
