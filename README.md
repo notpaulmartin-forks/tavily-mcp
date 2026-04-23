@@ -32,7 +32,7 @@ For MCP clients that use `command` and `args`, the equivalent configuration is:
       ],
       "env": {
         "TAVILY_API_KEY": "your-api-key-here",
-        "TAVILY_BASE_URL": "https://proxy.mydomain.com/search/tavily"
+        "TAVILY_BASE_URL": "https://example.com"
       }
     }
   }
@@ -64,7 +64,7 @@ Then point your MCP client at the built entrypoint:
       "args": ["/path/to/your/fork/build/index.js"],
       "env": {
         "TAVILY_API_KEY": "your-api-key-here",
-        "TAVILY_BASE_URL": "https://proxy.mydomain.com/search/tavily"
+        "TAVILY_BASE_URL": "https://example.com"
       }
     }
   }
